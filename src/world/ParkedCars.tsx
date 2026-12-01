@@ -155,7 +155,7 @@ export function ParkedCars({ roads, center, reportCount = true, hub = "core" }: 
               Parked cars don't move, so static wheels are correct.
               Every parked car is enterable (see Player.tsx). */}
           <group position={[0, c.packYOff ?? 0, 0]}>
-            <PackGLB path={c.packPath ?? `/packs/pack006/${TRAFFIC_PACK_MODEL[c.type as VehicleType] ?? "economy_sedan"}.glb`} />
+            <PackGLB path={c.packPath ?? `/packs/pack006/${TRAFFIC_PACK_MODEL[c.type as VehicleType] ?? "economy_sedan"}.glb`} merge />
           </group>
         </group>
       ))}
