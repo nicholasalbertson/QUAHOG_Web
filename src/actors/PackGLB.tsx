@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { reportModel } from "../debug/modelStatus";
+import { mergeStaticByMaterial, mergedGeometries } from "./mergeStatic";
 
 // Free every GPU resource a loaded GLB holds: geometries, materials and
 // textures of every mesh under each given root. The roots are traversed
@@ -90,7 +91,10 @@ function FallbackVehicle() {
   );
 }
 
-export function PackGLB({ path }: { path: string }) {
+// `merge`: static, visual-only models (buildings, street props) are merged
+// to one mesh per material after load, which cuts their draw calls ~8x.
+// Never set it for vehicles, vessels or anything that moves parts by name.
+export function PackGLB({ path, merge = false }: { path: string; merge?: boolean }) {
   const [scene, setScene] = useState<THREE.Group | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -118,7 +122,10 @@ export function PackGLB({ path }: { path: string }) {
     };
   }, [path]);
 
-  const cloned = useMemo(() => (scene ? scene.clone(true) : null), [scene]);
+  const cloned = useMemo(
+    () => (scene ? (merge ? mergeStaticByMaterial(scene.clone(true)) : scene.clone(true)) : null),
+    [scene, merge],
+  );
 
   // #37 BlenderKit / pack shadows: cast + receive so night headlights read on hulls.
   useEffect(() => {
@@ -142,6 +149,7 @@ export function PackGLB({ path }: { path: string }) {
   useEffect(() => {
     if (!cloned) return;
     return () => {
+      mergedGeometries(cloned).forEach((g) => g.dispose());
       disposeGltfScene(cloned, scene);
     };
   }, [cloned, scene]);
