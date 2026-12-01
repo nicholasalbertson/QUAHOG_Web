@@ -415,7 +415,7 @@ export function Experience({ onReady, onProgress }: { onReady?: (s: Slice) => vo
       {slice && <FlatAreas polys={slice.cemetery} color="#566048" y={0.034} />}
       {slice && <FlatAreas polys={slice.parks} color="#4f6e3a" y={0.036} />}
       {slice && <Rail paths={slice.rail} />}
-      {slice && <Piers paths={slice.pier} />}
+      {slice && <Piers paths={slice.pier} water={slice.water} islands={slice.islands} center={world} />}
       {DRESSING_ENABLED && slice && <AreaTrees areas={slice.wood} step={9} cap={800} />}
       {DRESSING_ENABLED && slice && <AreaTrees areas={slice.parks} step={16} cap={300} />}
       {slice && <Steeples points={slice.church} />}
