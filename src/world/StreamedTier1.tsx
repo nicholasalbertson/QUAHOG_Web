@@ -30,7 +30,7 @@ export function StreamedTier1({ entries }: { entries: readonly Tier1StreamEntry[
         .filter((e) => mounted.has(e.id))
         .map((e) => (
           <group key={e.id} position={e.position}>
-            <PackGLB path={resolveStreamedTier1File(e.file)} />
+            <PackGLB path={resolveStreamedTier1File(e.file)} merge />
           </group>
         ))}
     </group>

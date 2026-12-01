@@ -5,6 +5,7 @@ import { perfStats } from "./perfStats";
 import { useGame } from "../store";
 import { moveAxis, isDown } from "../input";
 import { shared } from "../shared";
+import { addRenderMs, takeFrameReport } from "../perf/frameTiming";
 
 export function PerfProbe() {
   const gl = useThree((s) => s.gl);
@@ -15,7 +16,17 @@ export function PerfProbe() {
     const old = gl.info.autoReset; gl.info.autoReset = false;
     const reset = () => { previousWallTime.current = null; samples.current = []; };
     document.addEventListener("visibilitychange", reset);
-    return () => { gl.info.autoReset = old; document.removeEventListener("visibilitychange", reset); };
+    // Time the renderer's CPU side for the DBG panel's frame breakdown.
+    const origRender = gl.render;
+    gl.render = function timedRender(this: typeof gl, ...args: Parameters<typeof gl.render>) {
+      const t = performance.now();
+      origRender.apply(this, args);
+      addRenderMs(performance.now() - t);
+    } as typeof gl.render;
+    return () => {
+      gl.render = origRender;
+      gl.info.autoReset = old; document.removeEventListener("visibilitychange", reset);
+    };
   }, [gl]);
   useFrame(() => {
     gl.info.reset();
@@ -40,6 +51,7 @@ export function PerfProbe() {
       perfStats.fps = average ? Math.round(1000 / average) : 0;
       perfStats.p95Ms = sorted[Math.max(0, Math.ceil(sorted.length * 0.95) - 1)] || 0;
       perfStats.samples = sorted.length;
+      perfStats.cpu = takeFrameReport();
       if (import.meta.env.DEV) {
         const review = window as Window & {
           __narrowsPerf?: typeof perfStats;

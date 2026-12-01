@@ -54,7 +54,7 @@ export function StoryProps() {
     <group>
       {STORY_ITEMS.map((item, i) => (
         <group key={i} position={[item.x, item.y, item.z]} rotation-y={item.rot}>
-          <PackGLB path={`/packs/pack012/${item.path}.glb`} />
+          <PackGLB path={`/packs/pack012/${item.path}.glb`} merge />
         </group>
       ))}
     </group>

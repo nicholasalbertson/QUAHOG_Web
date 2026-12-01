@@ -94,7 +94,7 @@ export function GlbStreetDressing({
     <group name="glb-street-dressing">
       {spots.map((s, i) => (
         <group key={`${s.path}-${i}`} position={[s.x, 0, s.z]} rotation={[0, s.rot, 0]} scale={s.scale}>
-          <PackGLB path={s.path} />
+          <PackGLB path={s.path} merge />
         </group>
       ))}
     </group>
@@ -120,7 +120,7 @@ export function GlbHarborDressing({
                 : KENNEY.boat;
         return (
           <group key={`h-${i}`} position={[p.x, p.kind === "buoy" ? 0.2 : 0, p.z]} rotation={[0, p.yaw ?? 0, 0]}>
-            <PackGLB path={path} />
+            <PackGLB path={path} merge />
           </group>
         );
       })}

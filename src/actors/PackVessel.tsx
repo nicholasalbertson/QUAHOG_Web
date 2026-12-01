@@ -8,7 +8,7 @@ import { PackGLB } from "./PackGLB";
 export function PackVessel({ path }: { path: string }) {
   return (
     <group rotation-y={-Math.PI / 2} position={[0, -0.75, 0]}>
-      <PackGLB path={path} />
+      <PackGLB path={path} merge />
     </group>
   );
 }

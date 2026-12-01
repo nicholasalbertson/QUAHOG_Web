@@ -96,18 +96,18 @@ export function Snowbanks({ roads }: { roads: Road[] }) {
     <group>
       {heroBanks.map((b, i) => (
         <group key={i} position={[b.x, 0, b.z]} rotation-y={b.yaw}>
-          <PackGLB path={`/packs/pack007/${HERO_BANK_MODELS[i % HERO_BANK_MODELS.length]}.glb`} />
+          <PackGLB path={`/packs/pack007/${HERO_BANK_MODELS[i % HERO_BANK_MODELS.length]}.glb`} merge />
         </group>
       ))}
       {/* Snow-covered cars abandoned at the roadside (bank positions 24-25). */}
       {bankData.slice(HERO_BANKS, HERO_BANKS + 2).map((b, i) => (
         <group key={`car${i}`} position={[b.x, 0, b.z]} rotation-y={b.yaw}>
-          <PackGLB path="/packs/pack007/snowpack_car.glb" />
+          <PackGLB path="/packs/pack007/snowpack_car.glb" merge />
         </group>
       ))}
       {MISSION_PROPS.map((p, i) => (
         <group key={`m${i}`} position={[p.x, p.y, p.z]} rotation-y={p.rot}>
-          <PackGLB path={`/packs/pack007/${p.path}.glb`} />
+          <PackGLB path={`/packs/pack007/${p.path}.glb`} merge />
         </group>
       ))}
       <instancedMesh ref={mesh} args={[undefined, undefined, fieldBanks.length]} receiveShadow>

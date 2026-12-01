@@ -87,6 +87,11 @@ export class PedestrianAI {
   }
 
   setGraph(g: PedGraph | null): void {
+    // StreetLife hands the same graph back on every fixed sim step. Rebuilding
+    // the whole city's sidewalk costs each time was the iPhone frame killer
+    // (2026-12-01 profile: ~490 ms of every frame). Only a new graph needs a
+    // rebuild here; update() still refreshes crowd costs twice a second.
+    if (g === this.graph) return;
     this.graph = g;
     g?.rebuildCosts({ crowdAt: (x, z) => this.occupancy.countAt(x, z) });
   }
