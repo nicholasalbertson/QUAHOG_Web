@@ -14,4 +14,6 @@ export const perfStats = {
   // shipped on the 1 Hz beacon.
   geometries: 0,
   textures: 0,
+  /** Per-frame CPU breakdown (src/perf/frameTiming.ts), shown in the DBG panel. */
+  cpu: "",
 };

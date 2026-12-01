@@ -516,6 +516,7 @@ export function DebugOverlay() {
           {snap ? (
             <>
               <div>{snap.fps} fps · {snap.draws} draws · {(snap.tris / 1000).toFixed(0)}k tris · {snap.geometries} geo · {snap.textures} tex · p95 {snap.p95.toFixed(1)} ms · quality {snap.quality}</div>
+              {perfStats.cpu ? <div style={{ whiteSpace: "pre-wrap", color: "#ffcf4a" }}>{perfStats.cpu}</div> : null}
               <div>mode {snap.mode} · pos {snap.pos ? `${snap.pos.x.toFixed(1)}, ${snap.pos.y.toFixed(1)}, ${snap.pos.z.toFixed(1)}` : "—"} · {snap.speed.toFixed(1)} m/s ({(snap.speed * 2.237).toFixed(0)} mph) · hdg {snap.headingDeg.toFixed(0)}°</div>
               <div>car {snap.carType} · model: <span style={{ color: modelColor(snap.carModel.split(" ")[0]) }}>{snap.carModel}</span> · damage {snap.damage}</div>
               <div>heat police {snap.police} · faction {snap.faction} · hour {snap.hour.toFixed(1)}</div>

@@ -2,6 +2,27 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { execSync } from "node:child_process";
 import path from "node:path";
+import type { Plugin } from "vite";
+
+// DBG panel frame timing: rewrite useFrame( calls in src/ so each file's
+// per-frame work is timed under its own name (see src/perf/frameTiming.ts).
+function frameTimingPlugin(): Plugin {
+  const src = path.resolve(__dirname, "src") + path.sep;
+  const timing = path.resolve(__dirname, "src/perf/frameTiming.ts");
+  return {
+    name: "quahog-frame-timing",
+    enforce: "pre",
+    transform(code, id) {
+      const file = id.split("?")[0];
+      if (!file.startsWith(src) || !/\.(t|j)sx?$/.test(file)) return null;
+      if (file === timing || /\.test\.|__tests__/.test(file)) return null;
+      if (!/\buseFrame\(/.test(code)) return null;
+      const label = path.relative(src, file).replace(/\.(t|j)sx?$/, "");
+      const out = code.replace(/\buseFrame\(/g, `__useTimedFrame(${JSON.stringify(label)}, `);
+      return { code: `import { useTimedFrame as __useTimedFrame } from ${JSON.stringify(timing)};\n${out}`, map: null };
+    },
+  };
+}
 
 // Build stamp: prefer Vercel's injected commit SHA; fall back to local git so a
 // dev build is still identifiable. Surfaced in-game (HUD corner) so it's obvious
@@ -17,7 +38,7 @@ function commitSha(): string {
 }
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [frameTimingPlugin(), react()],
   base: "./",
   resolve: {
     alias: {

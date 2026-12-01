@@ -4,6 +4,7 @@ import { useGame } from "../store";
 import { FrameClock, mobileBudget } from "./profile";
 import { advanceIdle, IDLE_PAUSE_MS } from "../earth/frameLoop";
 import { isDown, moveAxis } from "../input";
+import { frameBegin, frameEnd } from "../perf/frameTiming";
 
 // Frame pacing for the stylized build (Canvas frameloop="never").
 // §12.5.1: the loop stops entirely when the tab is hidden (visibilitychange
@@ -36,7 +37,7 @@ export function FrameDriver() {
       const idle = g.started && !g.paused && idleMs >= IDLE_PAUSE_MS;
       const fps = g.paused || !g.started || idle ? 12 : mobileBudget(g.quality).fps;
       const time = clock.next(now, fps);
-      if (time !== null) advance(time, true);
+      if (time !== null) { const t0 = frameBegin(); advance(time, true); frameEnd(t0); }
       raf = requestAnimationFrame(tick);
     };
     const visibility = () => {
