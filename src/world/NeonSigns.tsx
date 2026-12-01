@@ -4,6 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { Text } from "@react-three/drei";
 import { shared } from "../shared";
 import { BUSINESSES } from "../economy";
+import { useGame } from "../store";
 
 // Coastal-neon dusk (Phase 3): each business front gets a glowing sign + a spill
 // point light that ramps on as night falls — bloom turns them into neon.
@@ -12,6 +13,11 @@ const COLORS = ["#ff4fa3", "#ffcf4a", "#5ad0ff", "#7CFC00", "#ff7a3a", "#c08bff"
 export function NeonSigns() {
   const mats = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
   const lights = useRef<(THREE.PointLight | null)[]>([]);
+  // Phone fix (2026-12-01): every point light in the scene is compiled into
+  // every lit material's shader, even at intensity 0 in daylight. Eleven
+  // neon spill lights made each pixel on a phone pay for eleven lights.
+  // At Low quality the signs keep their emissive glow and drop the spill.
+  const spill = useGame((s) => s.quality) > 0;
 
   useFrame(() => {
     const night = 1 - shared.dayT;
@@ -34,7 +40,7 @@ export function NeonSigns() {
             <Text position={[0, 4.6, 0.18]} fontSize={0.62} color="#1a1020" anchorX="center" anchorY="middle" maxWidth={4.7}>
               {b.name.toUpperCase()}
             </Text>
-            <pointLight ref={(l) => (lights.current[i] = l)} position={[0, 4.2, 1.5]} color={c} intensity={0} distance={22} decay={2} />
+            {spill && <pointLight ref={(l) => (lights.current[i] = l)} position={[0, 4.2, 1.5]} color={c} intensity={0} distance={22} decay={2} />}
           </group>
         );
       })}
