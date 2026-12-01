@@ -8,6 +8,7 @@ import type { Building } from "../slice";
 import { BETHEL_FOOTPRINT, dressFootprint, districtStyle } from "./districtStyle";
 import { districtFacadeMaps } from "./districtMaterials";
 import { productionFacadeMaps } from "./productionFacadeMaps";
+import { facadeUVGenerator } from "./facadeUV";
 import { windowGlowNight } from "./streetLights";
 import { useGame } from "../store";
 import { isMobileDevice } from "../mobile/profile";
@@ -28,7 +29,7 @@ const DRAW_DIST = 1050;      // hide far chunks beyond this from the camera
 function footprintGeometry(b: Building): THREE.BufferGeometry {
   const shape = new THREE.Shape();
   b.footprint.forEach(([e, n], i) => (i === 0 ? shape.moveTo(e, n) : shape.lineTo(e, n)));
-  const g = new THREE.ExtrudeGeometry(shape, { depth: b.height, bevelEnabled: false });
+  const g = new THREE.ExtrudeGeometry(shape, { depth: b.height, bevelEnabled: false, UVGenerator: facadeUVGenerator(b.height) });
   g.rotateX(-Math.PI / 2); // extrude up: x=east, y=up, z=-north
   g.computeVertexNormals();
   return dressFootprint(g, b);
