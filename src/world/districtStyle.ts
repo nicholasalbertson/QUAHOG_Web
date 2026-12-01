@@ -28,14 +28,19 @@ export function dressFootprint(g: THREE.BufferGeometry, b: Building): THREE.Buff
   const style = districtStyle(b);
   const wall = new THREE.Color(style.wall), roof = new THREE.Color(style.roof);
   const pos = g.getAttribute("position"), normal = g.getAttribute("normal");
+  const src = g.getAttribute("uv"); // facadeUVGenerator's whole-bay wall UVs, if present
   const uv = new Float32Array(pos.count * 2), colors = new Float32Array(pos.count * 3);
   for (let i = 0; i < pos.count; i++) {
     const cap = Math.abs(normal.getY(i)) > 0.5;
     const c = cap ? roof : wall;
     colors.set([c.r, c.g, c.b], i * 3);
     // Corner of each shared facade cell is plain wall, never a glowing window.
-    uv[i * 2] = cap ? 0.025 : (Math.abs(normal.getX(i)) > Math.abs(normal.getZ(i)) ? pos.getZ(i) : pos.getX(i)) / 3.2;
-    uv[i * 2 + 1] = cap ? 0.025 : pos.getY(i) / 3.2;
+    if (cap) { uv[i * 2] = 0.025; uv[i * 2 + 1] = 0.025; }
+    else if (src) { uv[i * 2] = src.getX(i); uv[i * 2 + 1] = src.getY(i); }
+    else {
+      uv[i * 2] = (Math.abs(normal.getX(i)) > Math.abs(normal.getZ(i)) ? pos.getZ(i) : pos.getX(i)) / 3.2;
+      uv[i * 2 + 1] = pos.getY(i) / 3.2;
+    }
   }
   g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
   g.setAttribute("color", new THREE.BufferAttribute(colors, 3));

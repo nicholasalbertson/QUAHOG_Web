@@ -9,6 +9,7 @@ import { ArchitecturalDetails } from "./ArchitecturalDetails";
 import { FacadeRelief } from "./FacadeRelief";
 import { ArchitecturalShell } from "./ArchitecturalShell";
 import { productionFacadeMaps } from "./productionFacadeMaps";
+import { facadeUVGenerator } from "./facadeUV";
 import { windowGlowNight } from "./streetLights";
 import { ensureGisReplacements, withoutReplaced } from "./gisDistrict";
 import { tagBrocktonTileBuildings } from "./heightProvenance";
@@ -38,7 +39,7 @@ const GREY = ["#7c7e88", "#9aa0a6", "#8f8c86", "#6f7178", "#a7a59c", "#86837c"];
 const ROOF = ["#2c2a28", "#37322c", "#31343a", "#2a2e30", "#3a352f"]; // tar / gravel roofs
 const HERO_COLOR = "#caa24a";
 const HERO = new Set(["Seamen's Bethel", "New Bedford Whaling Museum", "Mariner's Home", "Double Bank Building", "Rodman Candleworks"]);
-const FLOOR = 3.2; // metres per window row
+// Window rows are 3.2 m storeys: see facadeUV.ts (BAY).
 
 interface Manifest { tile: number; keys: string[] }
 
@@ -170,7 +171,7 @@ function tileGeometry(buildings: Building[], lowQuality = false): Partial<Record
   buildings.forEach((b, i) => {
     const shape = new THREE.Shape();
     b.footprint.forEach(([e, n], k) => (k === 0 ? shape.moveTo(e, n) : shape.lineTo(e, n)));
-    const g = new THREE.ExtrudeGeometry(shape, { depth: b.height, bevelEnabled: false });
+    const g = new THREE.ExtrudeGeometry(shape, { depth: b.height, bevelEnabled: false, UVGenerator: facadeUVGenerator(b.height) });
     g.rotateX(-Math.PI / 2);
     g.computeVertexNormals();
     // colour by use/height (style guide): short = brick/clapboard, tall = granite,
@@ -184,19 +185,18 @@ function tileGeometry(buildings: Building[], lowQuality = false): Partial<Record
     if (!isHero) wall.multiplyScalar(0.82 + ((style.seed % 997) / 997) * 0.34);
     const roof = new THREE.Color(ROOF[style.seed % ROOF.length]);
     const pos = g.attributes.position, nor = g.attributes.normal;
+    const wallUV = g.attributes.uv; // whole-bay UVs from facadeUVGenerator
     const count = pos.count;
     const colors = new Float32Array(count * 3);
     const uv = new Float32Array(count * 2);
     for (let v = 0; v < count; v++) {
-      const x = pos.getX(v), y = pos.getY(v), z = pos.getZ(v);
       const ny = nor.getY(v);
       if (Math.abs(ny) > 0.5) { // roof / underside: roof tone, sample plain wall (no windows)
         colors.set([roof.r, roof.g, roof.b], v * 3);
         uv[v * 2] = 0.04; uv[v * 2 + 1] = 0.04;
       } else { // wall: window grid by floor
         colors.set([wall.r, wall.g, wall.b], v * 3);
-        const horiz = Math.abs(nor.getX(v)) > Math.abs(nor.getZ(v)) ? z : x;
-        uv[v * 2] = horiz / FLOOR; uv[v * 2 + 1] = y / FLOOR;
+        uv[v * 2] = wallUV.getX(v); uv[v * 2 + 1] = wallUV.getY(v);
       }
     }
     g.setAttribute("color", new THREE.BufferAttribute(colors, 3));
