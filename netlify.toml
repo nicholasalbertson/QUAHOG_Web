@@ -2,6 +2,9 @@
 [build]
   command = "npm run build"
   publish = "dist"
+  # Netlify builds are paused: Quahog is hosted on Cloudflare Pages now.
+  # Exit code 0 tells Netlify to cancel the build. Delete this line to build on Netlify again.
+  ignore = "exit 0"
 
 # Vite's bundles carry a content hash in their names, so they never change.
 [[headers]]
